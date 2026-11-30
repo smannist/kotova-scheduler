@@ -1,0 +1,12 @@
+{
+  "name": "kotova-scheduler",
+  "private": true,
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "dev": "bun run --filter '*' dev",
+    "build": "bun run --filter client build",
+    "start": "bun run --filter server start",
+    "test": "bun test --cwd server",
+    "typecheck": "bun run --filter server typecheck && bun run --filter client build"
+  }
+}
