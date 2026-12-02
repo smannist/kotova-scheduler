@@ -2,8 +2,16 @@ import { describe, expect, it } from "bun:test";
 import { db } from "./setup";
 import { Weekday } from "../src/domain/weekday";
 import { createEmptyDb } from "./helpers";
-import { listAbsencesByCleanerId } from "../src/db/repositories/absences";
-import { listVisitsByCleanerId } from "../src/db/repositories/visits";
+
+import {
+  listAbsences,
+  listAbsencesByCleanerId,
+} from "../src/db/repositories/absences";
+
+import {
+  listVisits,
+  listVisitsByCleanerId,
+} from "../src/db/repositories/visits";
 
 import {
   findCleanerById,
@@ -83,6 +91,12 @@ describe("customers repository", () => {
 });
 
 describe("absences repository", () => {
+  it("lists all absences sorted by start date", () => {
+    const startDates = listAbsences(db).map((absence) => absence.startDate);
+    expect(startDates).toHaveLength(3);
+    expect(startDates).toEqual([...startDates].sort());
+  });
+
   it("lists only the given cleaner's absences", () => {
     const jariAbsences = listAbsencesByCleanerId(db, 7); // Jari
     expect(jariAbsences).toHaveLength(1);
@@ -98,6 +112,12 @@ describe("absences repository", () => {
 });
 
 describe("visits repository", () => {
+  it("lists all visits sorted by date", () => {
+    const dates = listVisits(db).map((visit) => visit.date);
+    expect(dates).toHaveLength(42);
+    expect(dates).toEqual([...dates].sort());
+  });
+
   it("lists only the given cleaner's visits, sorted by date and time", () => {
     const annaVisits = listVisitsByCleanerId(db, 1); // Anna
     const dates = annaVisits.map((visit) => visit.date);

@@ -4,6 +4,9 @@ import { absences } from "../schema";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import type { SelectAbsence, InsertAbsence } from "../../types";
 
+export const listAbsences = (db: BunSQLiteDatabase): SelectAbsence[] =>
+  db.select().from(absences).orderBy(asc(absences.startDate)).all();
+
 export const listAbsencesByCleanerId = (
   db: BunSQLiteDatabase,
   cleanerId: number,
