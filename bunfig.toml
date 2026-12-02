@@ -1,0 +1,5 @@
+# Same test preload as server/bunfig.toml, so 'bun test' also works from the repo root.
+# Bun only reads bunfig.toml from the folder it runs in; keep both files in sync.
+[test]
+root = "./server"
+preload = ["./server/test/setup.ts"]

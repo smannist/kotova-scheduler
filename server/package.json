@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "date-fns": "^4.4.0",
+    "date-holidays": "^4.0.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23"
   },

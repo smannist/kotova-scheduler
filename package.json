@@ -8,5 +8,8 @@
     "start": "bun run --filter server start",
     "test": "bun test --cwd server",
     "typecheck": "bun run --filter server typecheck && bun run --filter client build"
+  },
+  "patchedDependencies": {
+    "date-holidays-parser@4.0.0": "patches/date-holidays-parser@4.0.0.patch"
   }
 }

@@ -1,9 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import { Weekday } from "../src/domain/weekday";
-import { getISODay, parseISO } from "date-fns";
+import { Weekday, weekdayOf } from "../src/domain/weekday";
 
-describe("Weekday", () => {
-  it("matches getISODay for every day of a known week", () => {
+describe("weekdayOf", () => {
+  it("gives ISO weekdays, Monday = 1 … Sunday = 7", () => {
     const week = [
       ["2026-11-30", Weekday.Mon],
       ["2026-12-01", Weekday.Tue],
@@ -15,7 +14,7 @@ describe("Weekday", () => {
     ] as const;
 
     for (const [date, weekday] of week) {
-      expect(getISODay(parseISO(date))).toBe(weekday);
+      expect(weekdayOf(date)).toBe(weekday);
     }
   });
 });
