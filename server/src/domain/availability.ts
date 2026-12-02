@@ -12,17 +12,21 @@ export const COMPANY_OPENS = "08:00";
 export const COMPANY_CLOSES = "18:00";
 export const TRAVEL_BUFFER_MIN = 30;
 
-type BookedVisit = Pick<
+export type BookedVisit = Pick<
   SelectVisit,
   "cleanerId" | "date" | "startTime" | "durationMin"
 >;
 
-type Absence = Pick<
+export type AbsencePeriod = Pick<
   SelectAbsence,
   "cleanerId" | "startDate" | "endDate" | "type"
 >;
 
-const findAbsence = (absences: Absence[], cleanerId: number, date: string) =>
+const findAbsence = (
+  absences: AbsencePeriod[],
+  cleanerId: number,
+  date: string,
+) =>
   absences.find(
     (absence) =>
       absence.cleanerId === cleanerId &&
@@ -66,7 +70,7 @@ export const checkAvailability = ({
   startTime: string;
   durationMin: number;
   visits: BookedVisit[];
-  absences: Absence[];
+  absences: AbsencePeriod[];
 }): { ok: true } | { ok: false; reason: Reason } => {
   const cleanerId = cleaner.id;
 
