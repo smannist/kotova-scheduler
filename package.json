@@ -7,7 +7,10 @@
     "build": "bun run --filter client build",
     "start": "bun run --filter server start",
     "test": "bun test --cwd server",
-    "typecheck": "bun run --filter server typecheck && bun run --filter client build"
+    "typecheck": "bun run --filter server typecheck && bun run --filter client build",
+    "db:generate": "bun run --filter server db:generate",
+    "db:reset": "bun run --filter server db:reset",
+    "db:studio": "bun run --filter server db:studio"
   },
   "patchedDependencies": {
     "date-holidays-parser@4.0.0": "patches/date-holidays-parser@4.0.0.patch"

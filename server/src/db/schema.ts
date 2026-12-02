@@ -17,14 +17,14 @@ export const absenceTypes = ["VACATION", "SICK", "OTHER"] as const;
 
 /**
  * Who cleans the visit. Whether the date was moved is a separate fact:
- * a visit is moved exactly when `originalDate` is not null.
+ * a visit is moved exactly when 'originalDate' is not null.
  * - OK: the preferred cleaner
  * - SUBSTITUTE: another cleaner covers
  * - UNASSIGNED: nobody was available; needs manual handling
  */
 export const visitStatuses = ["OK", "SUBSTITUTE", "UNASSIGNED"] as const;
 
-/** SQL list literal for CHECK constraints, e.g. ('OK', 'SUBSTITUTE'). Values are our own constants. */
+// SQL list literal for CHECK constraints, e.g. ('OK', 'SUBSTITUTE'). Values are our own constants.
 const sqlList = (values: readonly string[]) =>
   sql.raw(`(${values.map((value) => `'${value}'`).join(", ")})`);
 

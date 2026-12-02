@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 
 import {
   buildHolidayMap,
+  daysOfMonth,
   isWorkingDay,
   shiftToWorkingDay,
   targetDateForMonth,
@@ -49,6 +50,15 @@ describe("isWorkingDay", () => {
   });
 });
 
+describe("daysOfMonth", () => {
+  it("lists every date of the month", () => {
+    const days = daysOfMonth("2027-02");
+    expect(days).toHaveLength(28);
+    expect(days[0]).toBe("2027-02-01");
+    expect(days.at(-1)).toBe("2027-02-28");
+  });
+});
+
 describe("targetDateForMonth", () => {
   it("uses the day of month as is when the month has it", () => {
     expect(targetDateForMonth(20, "2026-12")).toBe("2026-12-20");
@@ -83,7 +93,7 @@ describe("shiftToWorkingDay", () => {
     });
   });
 
-  it("skips a chain of holidays and a weekend (24.12. → 28.12.)", () => {
+  it("skips a chain of holidays and a weekend (24.12. to 28.12.)", () => {
     expect(shiftToWorkingDay("2026-12-24", holidays)).toEqual({
       date: "2026-12-28",
       originalDate: "2026-12-24",
@@ -93,7 +103,7 @@ describe("shiftToWorkingDay", () => {
     });
   });
 
-  it("skips Easter (pitkäperjantai 26.3. → tiistai 30.3.)", () => {
+  it("skips Easter (pitkäperjantai 26.3. to tiistai 30.3.)", () => {
     expect(shiftToWorkingDay("2027-03-26", holidays)).toEqual({
       date: "2027-03-30",
       originalDate: "2027-03-26",
@@ -113,7 +123,7 @@ describe("shiftToWorkingDay", () => {
     ]);
   });
 
-  it("moves backward when no working day is left in the month (28.2.2027 → 26.2.)", () => {
+  it("moves backward when no working day is left in the month (28.2.2027 to 26.2.)", () => {
     expect(shiftToWorkingDay("2027-02-28", holidays)).toEqual({
       date: "2027-02-26",
       originalDate: "2027-02-28",

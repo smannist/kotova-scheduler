@@ -6,11 +6,15 @@ import { createEmptyDb } from "./helpers";
 import {
   listAbsences,
   listAbsencesByCleanerId,
+  listAbsencesByCleanerIdBetween,
 } from "../src/db/repositories/absences";
 
 import {
+  insertVisits,
+  listUnassignedVisits,
   listVisits,
   listVisitsByCleanerId,
+  listVisitsByCleanerIdBetween,
 } from "../src/db/repositories/visits";
 
 import {
@@ -23,7 +27,10 @@ import {
   findCustomerById,
   insertCustomers,
   listCustomers,
+  setCustomerRegularCleaner,
 } from "../src/db/repositories/customers";
+
+import { insertSeries } from "../src/db/repositories/series";
 
 import {
   countRowsPerTable,
@@ -111,6 +118,24 @@ describe("absences repository", () => {
   });
 });
 
+describe("absences in a date range", () => {
+  it("includes absences that overlap the range, even by one day", () => {
+    // Anna's vacation is 11.–22.1.2027
+    expect(
+      listAbsencesByCleanerIdBetween(db, 1, "2027-01-22", "2027-01-31"),
+    ).toHaveLength(1);
+    expect(
+      listAbsencesByCleanerIdBetween(db, 1, "2027-01-01", "2027-01-11"),
+    ).toHaveLength(1);
+  });
+
+  it("leaves out absences outside the range", () => {
+    expect(
+      listAbsencesByCleanerIdBetween(db, 1, "2027-01-23", "2027-01-31"),
+    ).toEqual([]);
+  });
+});
+
 describe("visits repository", () => {
   it("lists all visits sorted by date", () => {
     const dates = listVisits(db).map((visit) => visit.date);
@@ -127,6 +152,69 @@ describe("visits repository", () => {
       annaVisits.every((visit) => visit.cleanerId === 1), // Anna
     ).toBe(true);
     expect(dates).toEqual([...dates].sort());
+  });
+});
+
+describe("visits in a date range and unassigned visits", () => {
+  it("lists a cleaner's visits between two dates, inclusive", () => {
+    const dates = listVisitsByCleanerIdBetween(
+      db,
+      1,
+      "2027-01-01",
+      "2027-01-31",
+    ).map((visit) => visit.date);
+    expect(dates).toEqual(["2027-01-05", "2027-01-26"]); // Anna's Tuesdays outside her vacation
+  });
+
+  it("lists only visits without a cleaner", () => {
+    expect(listUnassignedVisits(db)).toEqual([]);
+
+    insertVisits(db, [
+      {
+        customerId: 1, // Saarinen
+        cleanerId: null,
+        date: "2027-03-03",
+        startTime: "09:00",
+        durationMin: 120,
+        status: "UNASSIGNED",
+      },
+    ]);
+    expect(listUnassignedVisits(db)).toHaveLength(1);
+  });
+
+  it("returns the inserted visits with their new ids", () => {
+    const [inserted] = insertVisits(db, [
+      {
+        customerId: 1, // Saarinen
+        cleanerId: 1, // Anna
+        date: "2027-03-03",
+        startTime: "09:00",
+        durationMin: 120,
+        status: "OK",
+      },
+    ]);
+    expect(inserted).toMatchObject({ id: 43, reasons: [], originalDate: null });
+  });
+});
+
+describe("series and regular cleaners", () => {
+  it("inserts a series and returns it with its id and creation time", () => {
+    const series = insertSeries(db, {
+      customerId: 1, // Saarinen
+      preferredCleanerId: 1, // Anna
+      dayOfMonth: 20,
+      startTime: "09:00",
+      durationMin: 180,
+      startMonth: "2026-12",
+      months: 6,
+    });
+    expect(series.id).toBe(1);
+    expect(series.createdAt).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+  });
+
+  it("sets a customer's regular cleaner", () => {
+    setCustomerRegularCleaner(db, 1, 2); // Saarinen -> Mikko
+    expect(findCustomerById(db, 1)?.regularCleanerId).toBe(2);
   });
 });
 

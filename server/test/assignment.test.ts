@@ -4,8 +4,6 @@ import { MON_TO_FRI } from "../src/domain/weekday";
 
 import type { SelectCleaner } from "../src/types";
 
-// Pure tests. 3.3.2027 is a Wednesday; its ISO week is Mon 1.3. – Sun 7.3.
-
 const cleaner = (id: number, name: string, area: string): SelectCleaner => ({
   id,
   name,
@@ -50,7 +48,7 @@ const request = {
   absences: [],
 };
 
-/** A booked visit that day or another day, far from 09:00–12:00 so it never overlaps. */
+// A booked visit that day or another day, far from 09:00 - 12:00 so it never overlaps.
 const bookedMinutes = (
   cleanerId: number,
   date: string,

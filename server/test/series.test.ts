@@ -11,7 +11,7 @@ const seedContext = () => ({
   absences: listAbsences(db),
 });
 
-/** Helena Saarinen (Kallio), preferred cleaner Anna, the 20th at 09:00 for 3 h. */
+// Helena Saarinen (Kallio), preferred cleaner Anna, the 20th at 09:00 for 3 h.
 const saarinenRequest = () => ({
   ...seedContext(),
   preferredCleaner: findCleanerById(db, 1)!, // Anna
@@ -35,7 +35,7 @@ const summary = (rows: ReturnType<typeof generateSeries>) =>
 describe("generateSeries", () => {
   it("schedules six months for a new customer: moves, a vacation substitute and an overlap substitute", () => {
     expect(summary(generateSeries(saarinenRequest()))).toEqual([
-      ["2026-12-20", "2026-12-21", 1, "OK", ["WEEKEND"]], // Sun → Mon, Anna
+      ["2026-12-20", "2026-12-21", 1, "OK", ["WEEKEND"]], // Sun -> Mon, Anna
       [null, "2027-01-20", 2, "SUBSTITUTE", ["ABSENT"]], // Anna on vacation -> Mikko
       ["2027-02-20", "2027-02-22", 1, "OK", ["WEEKEND"]], // Sat -> Mon, Anna
       ["2027-03-20", "2027-03-22", 1, "OK", ["WEEKEND"]], // Sat -> Mon, Anna

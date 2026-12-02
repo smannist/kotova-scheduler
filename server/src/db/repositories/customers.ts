@@ -13,6 +13,17 @@ export const findCustomerById = (
 ): SelectCustomer | undefined =>
   db.select().from(customers).where(eq(customers.id, id)).get();
 
+export const setCustomerRegularCleaner = (
+  db: BunSQLiteDatabase,
+  customerId: number,
+  cleanerId: number,
+) => {
+  db.update(customers)
+    .set({ regularCleanerId: cleanerId })
+    .where(eq(customers.id, customerId))
+    .run();
+};
+
 export const insertCustomers = (
   db: BunSQLiteDatabase,
   newCustomers: InsertCustomer[],

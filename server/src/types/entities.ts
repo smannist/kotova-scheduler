@@ -9,6 +9,7 @@ import type {
 export type SelectCleaner = typeof cleaners.$inferSelect;
 export type SelectCustomer = typeof customers.$inferSelect;
 export type SelectAbsence = typeof absences.$inferSelect;
+export type SelectSeries = typeof series.$inferSelect;
 export type SelectVisit = typeof visits.$inferSelect;
 
 export type InsertCleaner = typeof cleaners.$inferInsert;

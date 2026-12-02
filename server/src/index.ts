@@ -1,4 +1,4 @@
-import { app } from "./app";
+import { createApp } from "./app";
 import { createDb } from "./db/client";
 import { applyMigrations } from "./db/migrate";
 import { countRowsPerTable } from "./db/repositories/maintenance";
@@ -19,10 +19,14 @@ const prepareDatabase = (path: string | undefined): BunSQLiteDatabase => {
   return db;
 };
 
-const startHttpServer = (port: number) => {
+const startHttpServer = (app: ReturnType<typeof createApp>, port: number) => {
   Bun.serve({ port, fetch: app.fetch });
   console.log(`Server listening on http://localhost:${port}`);
 };
 
-prepareDatabase(process.env.DB_PATH);
-startHttpServer(Number(process.env.PORT ?? 3000));
+const db = prepareDatabase(process.env.DB_PATH);
+
+startHttpServer(
+  createApp(db, { logRequests: true }),
+  Number(process.env.PORT ?? 3000),
+);

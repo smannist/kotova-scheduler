@@ -34,7 +34,7 @@ const findAbsence = (
       date <= absence.endDate,
   );
 
-/** A visit of the same cleaner that day closer than the travel buffer. */
+// A visit of the same cleaner that day closer than the travel buffer.
 const findConflictingVisit = (
   visits: BookedVisit[],
   cleanerId: number,

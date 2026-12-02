@@ -2,21 +2,7 @@ import Holidays from "date-holidays";
 
 import { MON_TO_FRI, weekdayOf } from "./weekday";
 
-import {
-  addDays,
-  format,
-  getDaysInMonth,
-  isSameMonth,
-  parseISO,
-  setDate,
-} from "date-fns";
-
 import type { Reason } from "../types";
-
-// All dates are ISO date-only strings ("2026-12-20"). They are parsed as local
-// midnight and formatted back, never converted to UTC timestamps.
-
-const toIsoDate = (date: Date) => format(date, "yyyy-MM-dd");
 
 /**
  * Finnish holidays keyed by ISO date to Finnish name.
@@ -37,18 +23,26 @@ export const buildHolidayMap = (years: number[]): Map<string, string> => {
   return holidays;
 };
 
-/** Monday to Friday and not a holiday. */
+// Monday to Friday and not a holiday
 export const isWorkingDay = (date: string, holidays: Map<string, string>) =>
   MON_TO_FRI.includes(weekdayOf(date)) && !holidays.has(date);
 
-/** The given day of a "YYYY-MM" month, or the month's last day if it is shorter. */
+// The given day of a "YYYY-MM" month, or the month's last day if it is shorter
 export const targetDateForMonth = (dayOfMonth: number, month: string) => {
-  const firstDay = parseISO(`${month}-01`);
-  const day = Math.min(dayOfMonth, getDaysInMonth(firstDay));
-  return toIsoDate(setDate(firstDay, day));
+  const yearMonth = Temporal.PlainYearMonth.from(month);
+  const day = Math.min(dayOfMonth, yearMonth.daysInMonth);
+  return yearMonth.toPlainDate({ day }).toString();
 };
 
-/** Why a date is not a working day. A holiday is named even when it falls on a weekend. */
+// Every date of a "YYYY-MM" month, e.g. "2027-02" -> ["2027-02-01", …, "2027-02-28"]
+export const daysOfMonth = (month: string) => {
+  const yearMonth = Temporal.PlainYearMonth.from(month);
+  return Array.from({ length: yearMonth.daysInMonth }, (_, index) =>
+    yearMonth.toPlainDate({ day: index + 1 }).toString(),
+  );
+};
+
+// Why a date is not a working day, a holiday is named even when it falls on a weekend
 const nonWorkingDayReason = (
   date: string,
   holidays: Map<string, string>,
@@ -59,19 +53,19 @@ const nonWorkingDayReason = (
     : { code: "WEEKEND", params: { date } };
 };
 
-/** Steps day by day (+1 or -1) from `date` and returns the first working day in the same month. */
+// Steps day by day (+1 or -1) from 'date' and returns the first working day in the same month
 const findWorkingDayInMonth = (
   date: string,
   holidays: Map<string, string>,
   step: 1 | -1,
 ): string | undefined => {
-  const start = parseISO(date);
+  const start = Temporal.PlainDate.from(date);
   for (
-    let day = addDays(start, step);
-    isSameMonth(day, start);
-    day = addDays(day, step)
+    let day = start.add({ days: step });
+    day.month === start.month;
+    day = day.add({ days: step })
   ) {
-    if (isWorkingDay(toIsoDate(day), holidays)) return toIsoDate(day);
+    if (isWorkingDay(day.toString(), holidays)) return day.toString();
   }
   return undefined;
 };

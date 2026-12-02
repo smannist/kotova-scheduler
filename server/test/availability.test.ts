@@ -30,7 +30,7 @@ const request = {
   absences: [],
 };
 
-/** Assume: Anna already has a visit on 3.3. from 09:00 to 12:00. */
+// Assume: Anna already has a visit on 3.3. from 09:00 to 12:00.
 const annaBusy9to12 = [
   { cleanerId: 1, date: "2027-03-03", startTime: "09:00", durationMin: 180 },
 ];

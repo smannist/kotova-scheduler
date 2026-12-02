@@ -1,5 +1,4 @@
 import { chooseCleaner } from "./assignment";
-import { addMonths, format, parseISO } from "date-fns";
 
 import {
   buildHolidayMap,
@@ -10,10 +9,10 @@ import {
 import type { AbsencePeriod, BookedVisit } from "./availability";
 import type { Reason, SelectCleaner, SelectVisit } from "../types";
 
-// "2026-12" and 3 prod, ["2026-12", "2027-01", "2027-02"]
+// "2026-12" and 3 -> ["2026-12", "2027-01", "2027-02"]
 const monthsFrom = (startMonth: string, months: number) =>
-  Array.from({ length: months }, (_, i) =>
-    format(addMonths(parseISO(`${startMonth}-01`), i), "yyyy-MM"),
+  Array.from({ length: months }, (_, index) =>
+    Temporal.PlainYearMonth.from(startMonth).add({ months: index }).toString(),
   );
 
 // One proposed visit per month: the target day of month, shifted to a working day
