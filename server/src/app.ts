@@ -1,5 +1,5 @@
-import { Hono } from 'hono'
+import { Hono } from "hono";
 
-export const app = new Hono()
+export const app = new Hono();
 
-app.get('/api/health', (c) => c.json({ status: 'ok' }))
+app.get("/api/health", (c) => c.json({ status: "ok" }));

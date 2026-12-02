@@ -6,13 +6,20 @@
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:reset": "rm -f data/demo.sqlite*",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "date-fns": "^4.4.0",
+    "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23"
   },
   "devDependencies": {
+    "@libsql/client": "^0.18.0",
     "@types/bun": "^1.4.5",
+    "drizzle-kit": "^0.31.11",
     "typescript": "^7.0.2"
   }
 }

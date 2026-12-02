@@ -1,30 +1,19 @@
-import { useEffect, useState } from "react";
-
-type HealthStatus = "loading" | "ok" | "error";
+import { useServerHealth } from "./hooks/useServerHealth";
 
 const App = () => {
-  const [health, setHealth] = useState<HealthStatus>("loading");
+  const isServerUp = useServerHealth();
 
-  useEffect(() => {
-    fetch("/api/health")
-      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-      .then((body: { status: string }) =>
-        setHealth(body.status === "ok" ? "ok" : "error"),
-      )
-      .catch(() => setHealth("error"));
-  }, []);
+  const statusText =
+    isServerUp === null
+      ? "tarkistetaan…"
+      : isServerUp
+        ? "ok"
+        : "virhe tapahtui";
 
   return (
     <main>
       <h1>Kotova scheduler</h1>
-      <p>
-        Palvelimen tila:{" "}
-        {health === "loading"
-          ? "tarkistetaan…"
-          : health === "ok"
-            ? "ok"
-            : "virhe tapahtui"}
-      </p>
+      <p>Palvelimen tila: {statusText}</p>
     </main>
   );
 };
