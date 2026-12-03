@@ -27,6 +27,6 @@ const startHttpServer = (app: ReturnType<typeof createApp>, port: number) => {
 const db = prepareDatabase(process.env.DB_PATH);
 
 startHttpServer(
-  createApp(db, { logRequests: true }),
+  createApp(db, { logRequests: true, clientDist: process.env.CLIENT_DIST }),
   Number(process.env.PORT ?? 3000),
 );

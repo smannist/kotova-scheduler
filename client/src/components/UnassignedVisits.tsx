@@ -2,14 +2,7 @@ import { CircleCheck } from "lucide-react";
 import { formatDate, formatTimeRange } from "../format/dates";
 import { customerNameOf } from "../format/names";
 import { ReasonList } from "./ReasonList";
-
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "./ui/empty";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "./ui/empty";
 
 import type { Cleaner, Customer, Visit } from "../types";
 
@@ -36,10 +29,6 @@ export const UnassignedVisits = ({
             <CircleCheck />
           </EmptyMedia>
           <EmptyTitle>Kaikilla käynneillä on siivooja</EmptyTitle>
-          <EmptyDescription>
-            Kokeile: lisää asiakas Lauttasaareen (55 m²) ja valitse to 17.12.
-            klo 16.00. Helmikuun käynti jää ilman siivoojaa.
-          </EmptyDescription>
         </EmptyHeader>
       </Empty>
     ) : (
