@@ -39,10 +39,7 @@ export const PageIntro = ({
     <p className="text-sm text-hero-foreground/75 first-letter:uppercase">
       {formatToday()}
     </p>
-    <h2 className="mt-1 text-3xl font-extrabold md:text-4xl">
-      Siivousten suunnittelu
-    </h2>
-    <div className="mt-5 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-4">
+    <div className="mt-3 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-4">
       <Stat label="Asiakasta" value={plannedCustomerCount} />
       <Stat label="Odottaa suunnitelmaa" value={newCustomerCount} />
       <Stat label="Siivoojaa" value={cleanerCount} />
