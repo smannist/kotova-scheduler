@@ -89,7 +89,7 @@ describe("checkAvailability", () => {
     it("rejects a visit that ends after the cleaner's workday", () => {
       expect(checkAvailability({ ...request, startTime: "14:00" })).toEqual(
         outsideHours,
-      ); // 14:00–17:00
+      ); // 14:00-17:00
     });
 
     it("rejects a visit that starts before the cleaner's workday", () => {
@@ -101,10 +101,10 @@ describe("checkAvailability", () => {
     it("accepts a visit that ends exactly when the workday ends", () => {
       expect(checkAvailability({ ...request, startTime: "13:00" })).toEqual({
         ok: true,
-      }); // 13:00–16:00
+      }); // 13:00-16:00
     });
 
-    it("keeps visits within company hours 08–18 even if the cleaner works longer", () => {
+    it("keeps visits within company hours 08-18 even if the cleaner works longer", () => {
       const earlyBird = { ...anna, workStart: "06:00", workEnd: "20:00" };
       const companyHours = {
         ok: false,
@@ -127,7 +127,7 @@ describe("checkAvailability", () => {
           cleaner: earlyBird,
           startTime: "16:00",
         }),
-      ).toEqual(companyHours); // 16:00–19:00
+      ).toEqual(companyHours); // 16:00-19:00
     });
   });
 

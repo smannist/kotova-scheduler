@@ -2,11 +2,19 @@ import { describe, expect, it } from "bun:test";
 import { db } from "./setup";
 import { Weekday } from "../src/domain/weekday";
 import { listAbsencesByCleanerId } from "../src/db/repositories/absences";
-import { listVisitsByCleanerId } from "../src/db/repositories/visits";
 import { resetAndSeed, seedIfEmpty } from "../src/db/seed";
 import { findCleanerById } from "../src/db/repositories/cleaners";
-import { findCustomerById } from "../src/db/repositories/customers";
 import { createEmptyDb } from "./helpers";
+
+import {
+  findCustomerById,
+  listCustomers,
+} from "../src/db/repositories/customers";
+
+import {
+  listVisitsByCleanerId,
+  listVisitsByCustomerId,
+} from "../src/db/repositories/visits";
 
 import {
   countRowsPerTable,
@@ -21,7 +29,7 @@ describe("seed", () => {
 
     const counts = countRowsPerTable(emptyDb);
     expect(counts.cleaners).toBe(8);
-    expect(counts.customers).toBe(12);
+    expect(counts.customers).toBe(11);
     expect(counts.absences).toBe(3);
     expect(counts.series).toBe(0);
     expect(counts.visits).toBeGreaterThan(20);
@@ -58,11 +66,23 @@ describe("seed", () => {
     }
   });
 
-  it("gives regular customers their own cleaner and leaves the new customer without one", () => {
-    const lindholm = findCustomerById(db, 2);
-    const saarinen = findCustomerById(db, 1);
+  it("gives every customer their own cleaner, so new customers are added in the demo", () => {
+    expect(findCustomerById(db, 2)?.regularCleanerId).toBe(1); // Lindholm -> Anna
+    expect(
+      listCustomers(db).every((customer) => customer.regularCleanerId !== null),
+    ).toBe(true);
+  });
 
-    expect(lindholm?.regularCleanerId).toBe(1); // Anna
-    expect(saarinen?.regularCleanerId).toBeNull();
+  it("marks a visit by someone else than the regular cleaner as a substitute", () => {
+    const lindholmVisits = listVisitsByCustomerId(db, 2); // Lindholm, regular Anna
+    const byMikko = lindholmVisits.filter((visit) => visit.cleanerId === 2);
+
+    expect(byMikko).toHaveLength(1);
+    expect(byMikko[0]?.status).toBe("SUBSTITUTE");
+    expect(
+      lindholmVisits
+        .filter((visit) => visit.cleanerId === 1)
+        .every((visit) => visit.status === "OK"),
+    ).toBe(true);
   });
 });

@@ -2,7 +2,6 @@ import { HTTPException } from "hono/http-exception";
 import { NotFoundError } from "./services/notFound";
 
 import type { ErrorHandler, NotFoundHandler } from "hono";
-import type { $ZodError } from "zod/v4/core";
 
 // Every error response has the same shape: { error: { code, message, issues? } }
 
@@ -13,22 +12,27 @@ type ErrorCode =
   | "HTTP_ERROR"
   | "INTERNAL_ERROR";
 
-type Issue = { path: string; message: string };
+export type Issue = { path: string; message: string };
 
-// Thrown by the validate middleware when a request does not match its schema
+type ErrorBody = {
+  error: { code: ErrorCode; message: string; issues?: Issue[] };
+};
+
+// Invalid input: thrown by the validate middleware, or by a service for rules a schema cannot check
 export class ValidationError extends Error {
   readonly issues: Issue[];
 
-  constructor(zodError: $ZodError) {
+  constructor(issues: Issue[]) {
     super("Invalid request");
-    this.issues = zodError.issues.map((issue) => ({
-      path: issue.path.join("."),
-      message: issue.message,
-    }));
+    this.issues = issues;
   }
 }
 
-const errorBody = (code: ErrorCode, message: string, issues?: Issue[]) => ({
+const errorBody = (
+  code: ErrorCode,
+  message: string,
+  issues?: Issue[],
+): ErrorBody => ({
   error: { code, message, ...(issues && { issues }) },
 });
 

@@ -20,7 +20,10 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+
+    /* Path alias for shadcn/ui imports */
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src"]
 }

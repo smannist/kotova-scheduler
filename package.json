@@ -3,16 +3,22 @@
   "private": true,
   "workspaces": ["client", "server"],
   "scripts": {
-    "dev": "bun run --filter '*' dev",
+    "dev": "bun run --parallel --filter '*' dev",
     "build": "bun run --filter client build",
     "start": "bun run --filter server start",
     "test": "bun test --cwd server",
     "typecheck": "bun run --filter server typecheck && bun run --filter client build",
     "db:generate": "bun run --filter server db:generate",
     "db:reset": "bun run --filter server db:reset",
-    "db:studio": "bun run --filter server db:studio"
+    "db:studio": "bun run --filter server db:studio",
+    "format": "prettier --write client/src server/src server/test",
+    "format:check": "prettier --check client/src server/src server/test"
   },
   "patchedDependencies": {
     "date-holidays-parser@4.0.0": "patches/date-holidays-parser@4.0.0.patch"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1"
   }
 }

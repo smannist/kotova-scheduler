@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { MAX_DURATION_MIN, MIN_DURATION_MIN, yearMonthSchema } from "./common";
+import { MAX_DURATION_MIN, MIN_DURATION_MIN } from "../domain/duration";
+import { yearMonthSchema } from "./common";
 
 export const availabilityQuerySchema = z.object({
   area: z.string().min(1),

@@ -16,8 +16,15 @@ export type SeriesRequest = {
   startTime: string;
   durationMin: number;
   startMonth: string;
-  months: number;
+  // null = toistaiseksi
+  months: number | null;
 };
+
+// An open-ended series gets concrete visits this far ahead
+export const PLANNING_HORIZON_MONTHS = 12;
+
+const plannedMonthsOf = ({ months }: SeriesRequest) =>
+  months ?? PLANNING_HORIZON_MONTHS;
 
 type PreviewRow = ReturnType<typeof generateSeries>[number];
 
@@ -59,6 +66,7 @@ export const previewSeries = (
 
   return generateSeries({
     ...request,
+    months: plannedMonthsOf(request),
     preferredCleaner,
     customerArea: customer.area,
     cleaners: listCleaners(db),

@@ -5,7 +5,11 @@ import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import type { InsertCustomer, SelectCustomer } from "../../types";
 
 export const listCustomers = (db: BunSQLiteDatabase): SelectCustomer[] =>
-  db.select().from(customers).orderBy(asc(customers.name)).all();
+  db
+    .select()
+    .from(customers)
+    .orderBy(asc(customers.lastName), asc(customers.firstName))
+    .all();
 
 export const findCustomerById = (
   db: BunSQLiteDatabase,
@@ -23,6 +27,11 @@ export const setCustomerRegularCleaner = (
     .where(eq(customers.id, customerId))
     .run();
 };
+
+export const insertCustomer = (
+  db: BunSQLiteDatabase,
+  newCustomer: InsertCustomer,
+): SelectCustomer => db.insert(customers).values(newCustomer).returning().get();
 
 export const insertCustomers = (
   db: BunSQLiteDatabase,

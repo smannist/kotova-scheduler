@@ -1,12 +1,18 @@
 import { describe, expect, it } from "bun:test";
 import { db } from "./setup";
 import { Weekday } from "../src/domain/weekday";
-import { absences, cleaners, series, visits } from "../src/db/schema";
+import {
+  absences,
+  cleaners,
+  customers,
+  series,
+  visits,
+} from "../src/db/schema";
 
-import type { InsertSeries, InsertVisit } from "../src/types";
+import type { InsertCustomer, InsertSeries, InsertVisit } from "../src/types";
 
 const visit = (overrides: Partial<InsertVisit> = {}): InsertVisit => ({
-  customerId: 1, // Saarinen
+  customerId: 2, // Lindholm
   cleanerId: 1, // Anna
   date: "2027-03-03",
   startTime: "09:00",
@@ -98,7 +104,7 @@ describe("absences", () => {
 
 describe("series", () => {
   const newSeries = (overrides: Partial<InsertSeries> = {}) => ({
-    customerId: 1, // Saarinen
+    customerId: 2, // Lindholm
     preferredCleanerId: 1, // Anna
     dayOfMonth: 20,
     startTime: "09:00",
@@ -110,6 +116,12 @@ describe("series", () => {
 
   it("accepts a valid series", () => {
     db.insert(series).values(newSeries()).run();
+  });
+
+  it("accepts a series without an end (toistaiseksi)", () => {
+    db.insert(series)
+      .values(newSeries({ months: null }))
+      .run();
   });
 
   it.each([
@@ -139,5 +151,28 @@ describe("cleaners", () => {
         })
         .run(),
     ).toThrow("CHECK constraint failed: cleaners_work_hours");
+  });
+});
+
+describe("customers", () => {
+  const newCustomer = (overrides: Partial<InsertCustomer> = {}) => ({
+    firstName: "Testi",
+    lastName: "Asiakas",
+    streetAddress: "Testikatu 1",
+    postalCode: "00530",
+    city: "Helsinki",
+    area: "Kallio",
+    squareMeters: 60,
+    ...overrides,
+  });
+
+  it.each([
+    { overrides: { squareMeters: 0 }, constraint: "customers_size" },
+    { overrides: { postalCode: "530" }, constraint: "customers_postal_code" },
+    { overrides: { postalCode: "0053A" }, constraint: "customers_postal_code" },
+  ])("rejects $overrides ($constraint)", ({ overrides, constraint }) => {
+    expect(() =>
+      db.insert(customers).values(newCustomer(overrides)).run(),
+    ).toThrow(`CHECK constraint failed: ${constraint}`);
   });
 });

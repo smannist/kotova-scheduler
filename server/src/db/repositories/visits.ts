@@ -22,6 +22,17 @@ export const listVisitsByCleanerId = (
     .orderBy(asc(visits.date), asc(visits.startTime))
     .all();
 
+export const listVisitsByCustomerId = (
+  db: BunSQLiteDatabase,
+  customerId: number,
+): SelectVisit[] =>
+  db
+    .select()
+    .from(visits)
+    .where(eq(visits.customerId, customerId))
+    .orderBy(asc(visits.date), asc(visits.startTime))
+    .all();
+
 // A list of cleaners vists -> from (a place) to (a place)
 export const listVisitsByCleanerIdBetween = (
   db: BunSQLiteDatabase,

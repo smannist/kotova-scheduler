@@ -11,7 +11,7 @@ const seedContext = () => ({
   absences: listAbsences(db),
 });
 
-// Helena Saarinen (Kallio), preferred cleaner Anna, the 20th at 09:00 for 3 h.
+// A new Kallio customer, preferred cleaner Anna, the 20th at 09:00 for 3 h.
 const saarinenRequest = () => ({
   ...seedContext(),
   preferredCleaner: findCleanerById(db, 1)!, // Anna
@@ -39,7 +39,7 @@ describe("generateSeries", () => {
       [null, "2027-01-20", 2, "SUBSTITUTE", ["ABSENT"]], // Anna on vacation -> Mikko
       ["2027-02-20", "2027-02-22", 1, "OK", ["WEEKEND"]], // Sat -> Mon, Anna
       ["2027-03-20", "2027-03-22", 1, "OK", ["WEEKEND"]], // Sat -> Mon, Anna
-      [null, "2027-04-20", 2, "SUBSTITUTE", ["OVERLAP"]], // Anna's Tuesday 09–12 -> Mikko
+      [null, "2027-04-20", 2, "SUBSTITUTE", ["OVERLAP"]], // Anna's Tuesday 09-12 -> Mikko
       [null, "2027-05-20", 1, "OK", []], // Thu, Anna
     ]);
   });

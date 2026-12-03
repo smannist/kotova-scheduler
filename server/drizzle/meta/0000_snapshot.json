@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "5f9f67b5-4ef7-4a3e-8dad-d4f20ef6c861",
+  "id": "9ceb734f-c6c7-43bd-9bc6-cb1d8373da8b",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "absences": {
@@ -147,8 +147,36 @@
           "notNull": true,
           "autoincrement": true
         },
-        "name": {
-          "name": "name",
+        "first_name": {
+          "name": "first_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last_name": {
+          "name": "last_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "street_address": {
+          "name": "street_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "postal_code": {
+          "name": "postal_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "city": {
+          "name": "city",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -157,6 +185,13 @@
         "area": {
           "name": "area",
           "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "square_meters": {
+          "name": "square_meters",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -195,7 +230,16 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "customers_size": {
+          "name": "customers_size",
+          "value": "\"customers\".\"square_meters\" > 0"
+        },
+        "customers_postal_code": {
+          "name": "customers_postal_code",
+          "value": "\"customers\".\"postal_code\" GLOB '[0-9][0-9][0-9][0-9][0-9]'"
+        }
+      }
     },
     "series": {
       "name": "series",
@@ -253,7 +297,7 @@
           "name": "months",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "created_at": {
@@ -303,7 +347,7 @@
         },
         "series_months": {
           "name": "series_months",
-          "value": "\"series\".\"months\" BETWEEN 1 AND 12"
+          "value": "\"series\".\"months\" IS NULL OR \"series\".\"months\" BETWEEN 1 AND 12"
         },
         "series_duration": {
           "name": "series_duration",

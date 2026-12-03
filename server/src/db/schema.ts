@@ -43,13 +43,29 @@ export const cleaners = sqliteTable(
   ],
 );
 
-export const customers = sqliteTable("customers", {
-  id: integer().primaryKey({ autoIncrement: true }),
-  name: text().notNull(),
-  area: text().notNull(),
-  notes: text().notNull().default(""),
-  regularCleanerId: integer().references(() => cleaners.id),
-});
+export const customers = sqliteTable(
+  "customers",
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    firstName: text().notNull(),
+    lastName: text().notNull(),
+    streetAddress: text().notNull(),
+    postalCode: text().notNull(),
+    city: text().notNull(),
+    // service area, which decides the cleaners
+    area: text().notNull(),
+    squareMeters: integer().notNull(),
+    notes: text().notNull().default(""),
+    regularCleanerId: integer().references(() => cleaners.id),
+  },
+  (table) => [
+    check("customers_size", sql`${table.squareMeters} > 0`),
+    check(
+      "customers_postal_code",
+      sql`${table.postalCode} GLOB '[0-9][0-9][0-9][0-9][0-9]'`,
+    ),
+  ],
+);
 
 export const absences = sqliteTable(
   "absences",
@@ -83,14 +99,18 @@ export const series = sqliteTable(
     startTime: text().notNull(),
     durationMin: integer().notNull(),
     startMonth: text().notNull(),
-    months: integer().notNull(),
+    // null = toistaiseksi (until further notice)
+    months: integer(),
     createdAt: text()
       .notNull()
       .default(sql`(CURRENT_TIMESTAMP)`),
   },
   (table) => [
     check("series_day_of_month", sql`${table.dayOfMonth} BETWEEN 1 AND 31`),
-    check("series_months", sql`${table.months} BETWEEN 1 AND 12`),
+    check(
+      "series_months",
+      sql`${table.months} IS NULL OR ${table.months} BETWEEN 1 AND 12`,
+    ),
     check("series_duration", sql`${table.durationMin} > 0`),
   ],
 );

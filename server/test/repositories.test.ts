@@ -73,22 +73,35 @@ describe("cleaners repository", () => {
 });
 
 describe("customers repository", () => {
-  it("lists all customers sorted by name", () => {
-    const names = listCustomers(db).map((customer) => customer.name);
-    expect(names).toHaveLength(12);
-    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "fi")));
+  it("lists all customers sorted by last name", () => {
+    const lastNames = listCustomers(db).map((customer) => customer.lastName);
+    expect(lastNames).toHaveLength(11);
+    expect(lastNames).toEqual(
+      [...lastNames].sort((a, b) => a.localeCompare(b, "fi")),
+    );
   });
 
   it("finds a customer by id", () => {
-    expect(findCustomerById(db, 1)).toMatchObject({
-      name: "Helena Saarinen",
+    expect(findCustomerById(db, 2)).toMatchObject({
+      firstName: "Katja",
+      lastName: "Lindholm",
       area: "Kallio",
     });
   });
 
   it("inserts a customer with default notes and no regular cleaner", () => {
-    insertCustomers(db, [{ name: "Testi Asiakas", area: "Kallio" }]);
-    const customer = listCustomers(db).find((c) => c.name === "Testi Asiakas");
+    insertCustomers(db, [
+      {
+        firstName: "Testi",
+        lastName: "Asiakas",
+        streetAddress: "Testikatu 1",
+        postalCode: "00530",
+        city: "Helsinki",
+        area: "Kallio",
+        squareMeters: 60,
+      },
+    ]);
+    const customer = listCustomers(db).find((c) => c.lastName === "Asiakas");
     expect(customer).toMatchObject({ notes: "", regularCleanerId: null });
   });
 
@@ -120,7 +133,7 @@ describe("absences repository", () => {
 
 describe("absences in a date range", () => {
   it("includes absences that overlap the range, even by one day", () => {
-    // Anna's vacation is 11.–22.1.2027
+    // Anna's vacation is 11.-22.1.2027
     expect(
       listAbsencesByCleanerIdBetween(db, 1, "2027-01-22", "2027-01-31"),
     ).toHaveLength(1);
@@ -139,7 +152,7 @@ describe("absences in a date range", () => {
 describe("visits repository", () => {
   it("lists all visits sorted by date", () => {
     const dates = listVisits(db).map((visit) => visit.date);
-    expect(dates).toHaveLength(42);
+    expect(dates).toHaveLength(73);
     expect(dates).toEqual([...dates].sort());
   });
 
@@ -171,7 +184,7 @@ describe("visits in a date range and unassigned visits", () => {
 
     insertVisits(db, [
       {
-        customerId: 1, // Saarinen
+        customerId: 2, // Lindholm
         cleanerId: null,
         date: "2027-03-03",
         startTime: "09:00",
@@ -185,7 +198,7 @@ describe("visits in a date range and unassigned visits", () => {
   it("returns the inserted visits with their new ids", () => {
     const [inserted] = insertVisits(db, [
       {
-        customerId: 1, // Saarinen
+        customerId: 2, // Lindholm
         cleanerId: 1, // Anna
         date: "2027-03-03",
         startTime: "09:00",
@@ -193,14 +206,14 @@ describe("visits in a date range and unassigned visits", () => {
         status: "OK",
       },
     ]);
-    expect(inserted).toMatchObject({ id: 43, reasons: [], originalDate: null });
+    expect(inserted).toMatchObject({ id: 74, reasons: [], originalDate: null });
   });
 });
 
 describe("series and regular cleaners", () => {
   it("inserts a series and returns it with its id and creation time", () => {
     const series = insertSeries(db, {
-      customerId: 1, // Saarinen
+      customerId: 2, // Lindholm
       preferredCleanerId: 1, // Anna
       dayOfMonth: 20,
       startTime: "09:00",
@@ -213,14 +226,14 @@ describe("series and regular cleaners", () => {
   });
 
   it("sets a customer's regular cleaner", () => {
-    setCustomerRegularCleaner(db, 1, 2); // Saarinen -> Mikko
-    expect(findCustomerById(db, 1)?.regularCleanerId).toBe(2);
+    setCustomerRegularCleaner(db, 2, 2); // Lindholm -> Mikko
+    expect(findCustomerById(db, 2)?.regularCleanerId).toBe(2);
   });
 });
 
 describe("maintenance", () => {
   it("counts rows per table", () => {
-    expect(countRowsPerTable(db)).toMatchObject({ cleaners: 8, customers: 12 });
+    expect(countRowsPerTable(db)).toMatchObject({ cleaners: 8, customers: 11 });
   });
 
   it("is not empty when only a single table has rows", () => {

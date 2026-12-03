@@ -2,9 +2,6 @@ import { z } from "zod";
 
 // Input formats shared by several request schemas
 
-export const MIN_DURATION_MIN = 30;
-export const MAX_DURATION_MIN = 480;
-
 export const idParamSchema = z.object({
   id: z.coerce.number().int().positive(),
 });

@@ -1,13 +1,9 @@
 import { z } from "zod";
 import { COMPANY_CLOSES, COMPANY_OPENS } from "../domain/availability";
+import { MAX_DURATION_MIN, MIN_DURATION_MIN } from "../domain/duration";
 import { toMinutes } from "../domain/time";
 
-import {
-  MAX_DURATION_MIN,
-  MIN_DURATION_MIN,
-  timeSchema,
-  yearMonthSchema,
-} from "./common";
+import { timeSchema, yearMonthSchema } from "./common";
 
 const fitsCompanyHours = ({
   startTime,
@@ -27,9 +23,10 @@ export const seriesRequestSchema = z
     startTime: timeSchema,
     durationMin: z.number().int().min(MIN_DURATION_MIN).max(MAX_DURATION_MIN),
     startMonth: yearMonthSchema,
-    months: z.number().int().min(1).max(12),
+    // null = toistaiseksi: no end date
+    months: z.number().int().min(1).max(12).nullable(),
   })
   .refine(fitsCompanyHours, {
-    message: `The visit must be within ${COMPANY_OPENS}–${COMPANY_CLOSES}`,
+    message: `The visit must be within ${COMPANY_OPENS}-${COMPANY_CLOSES}`,
     path: ["startTime"],
   });

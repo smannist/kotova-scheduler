@@ -22,11 +22,18 @@ CREATE TABLE `cleaners` (
 --> statement-breakpoint
 CREATE TABLE `customers` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-	`name` text NOT NULL,
+	`first_name` text NOT NULL,
+	`last_name` text NOT NULL,
+	`street_address` text NOT NULL,
+	`postal_code` text NOT NULL,
+	`city` text NOT NULL,
 	`area` text NOT NULL,
+	`square_meters` integer NOT NULL,
 	`notes` text DEFAULT '' NOT NULL,
 	`regular_cleaner_id` integer,
-	FOREIGN KEY (`regular_cleaner_id`) REFERENCES `cleaners`(`id`) ON UPDATE no action ON DELETE no action
+	FOREIGN KEY (`regular_cleaner_id`) REFERENCES `cleaners`(`id`) ON UPDATE no action ON DELETE no action,
+	CONSTRAINT "customers_size" CHECK("customers"."square_meters" > 0),
+	CONSTRAINT "customers_postal_code" CHECK("customers"."postal_code" GLOB '[0-9][0-9][0-9][0-9][0-9]')
 );
 --> statement-breakpoint
 CREATE TABLE `series` (
@@ -37,12 +44,12 @@ CREATE TABLE `series` (
 	`start_time` text NOT NULL,
 	`duration_min` integer NOT NULL,
 	`start_month` text NOT NULL,
-	`months` integer NOT NULL,
+	`months` integer,
 	`created_at` text DEFAULT (CURRENT_TIMESTAMP) NOT NULL,
 	FOREIGN KEY (`customer_id`) REFERENCES `customers`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`preferred_cleaner_id`) REFERENCES `cleaners`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "series_day_of_month" CHECK("series"."day_of_month" BETWEEN 1 AND 31),
-	CONSTRAINT "series_months" CHECK("series"."months" BETWEEN 1 AND 12),
+	CONSTRAINT "series_months" CHECK("series"."months" IS NULL OR "series"."months" BETWEEN 1 AND 12),
 	CONSTRAINT "series_duration" CHECK("series"."duration_min" > 0)
 );
 --> statement-breakpoint
